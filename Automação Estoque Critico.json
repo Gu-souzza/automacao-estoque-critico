@@ -1,0 +1,193 @@
+{
+  "name": "Automação Estoque Critico",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "82865d2b-6aa4-412f-b66e-e12f09648fda",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3543b4f2-a1ab-4058-a674-b219af921bb1",
+              "leftValue": "={{ $json.ESTOQUE_ATUAL }}",
+              "rightValue": "={{ $json.ESTOQUE_MINIMO }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        400,
+        0
+      ],
+      "id": "91afa702-1071-42fa-acb4-ddf8bce99a7c",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        0
+      ],
+      "id": "47b0e727-3749-4c9e-a6ca-3bb43b75e777",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "sendTo": "gustaze09@gmail.com",
+        "subject": "Itens Com Etoque Insuficiente",
+        "message": "Os Seguintes Produtos Estão Com O Etoque Abaixo Do Estoque Critico. Favor Analisar, Estou A  Disposição Gustavo.",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        816,
+        0
+      ],
+      "id": "cc93d16f-a6cc-4570-bafb-2cdfe022b19c",
+      "name": "Send a message",
+      "webhookId": "ac42944c-536a-4370-8429-46225ee0b509",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TQDkdBhAHbUCPTn2",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1cPlFCrcnTP2sS-XgNY71fb9unCg3CnOaUW9xbQM2VMI/edit?gid=2072105089#gid=2072105089",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2072105089,
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cPlFCrcnTP2sS-XgNY71fb9unCg3CnOaUW9xbQM2VMI/edit#gid=2072105089"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        0
+      ],
+      "id": "0a8d0d25-02ed-4b69-bcad-96f6d6cec4d6",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fdlJnhXiD35JqOsX",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "5f266cd7-bdac-4baf-ab40-8934aadc7dc2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3874573002ce28d9a12a06b08f6594ef79fa5d3f4a869202d27c76b33f883ee4"
+  },
+  "nodeGroups": [],
+  "id": "rXMrjkP8rnpiUd8G",
+  "tags": []
+}
